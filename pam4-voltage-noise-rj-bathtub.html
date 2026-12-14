@@ -45,7 +45,10 @@
 <div class="eq">总时间偏移 = u + (RJ/T)·Z + (SJ/T)·sinθ ± h<br> Z~N(0,1)，θ~Uniform[0,2π)，两种 ±h 等概率；h=|0.5−Duty|（UI）<br>p(u)=E[Q((1−2|u+(RJ/T)Z+(SJ/T)sinθ±h|)/σV)]<br>BER_total(u)≈0.75·p(u)</div>
 <p>RJ、SJ、DCD 三种时序分量与加性高斯电压噪声相互独立。SJ 幅度为 0-peak；DCD 以占空比偏差形成两个等概率时间偏移点。单眼眼宽按 p=1e−12 计算；总 BER 眼宽按 p=(4/3)×10−12 计算。</p>
 <p>积分方法：对 RJ 标准正态变量在绝对值折点处分段 Gauss-Legendre 积分；对 SJ 相位采用均匀周期梯形求积；DCD 两点分别计算后等权平均。积分区间 Z∈[−14,+14]，高斯尾部截断质量小于 1.56×10−44。实时曲线采用 16 个 Gauss-Legendre 节点和 128 个相位样本；读数及内置回归采用 32 个节点和 256 个相位样本；离线独立参考使用 40 个节点和 256 个相位样本。超出 UI 不截断、不折返。</p>
-<p>模型边界：三角形裕量是教学假设，不是实测眼形；总 BER=0.75p 是三眼对称、Gray 相邻误判占主导时的近似；本轮不加入 ISI、幅度相关噪声或 SJ 频谱/带宽效应。</p></section></main>
+<p>模型边界：三角形裕量是教学假设，不是实测眼形；总 BER=0.75p 是三眼对称、Gray 相邻误判占主导时的近似；本轮不加入 ISI、幅度相关噪声或 SJ 频谱/带宽效应。</p></section><section id="criticalScan"><h2>临界 SJ / DCD 扫描 · CRIT-SJ-DCD-20261214</h2><p>固定 σV=0.125、RJ=0.25 ps；与滑条独立。单眼目标 p=10⁻¹²，总 BER 目标 p=10⁻¹²/0.75。使用原 prob 积分核 high 档（40 节点 / 256 相位），二分求中心概率等于目标的边界。临界处眼宽为零；SJ 临界值可能超过现有 0–1 ps 滑条，不截断。DCD 高侧 Duty 为 100% 减低侧 Duty。</p>
+<h3>临界 SJ（Duty=50%）</h3><div class="scroll"><table><thead><tr><th>Gbaud</th><th>单眼 ps / UI</th><th>总 BER ps / UI</th></tr></thead><tbody id="critSJ"></tbody></table></div>
+<h3>临界 DCD（SJ=0）</h3><div class="scroll"><table><thead><tr><th>Gbaud</th><th>单眼 h / 低侧 Duty</th><th>总 BER h / 低侧 Duty</th></tr></thead><tbody id="critDCD"></tbody></table></div>
+<h3>56 Gbaud 联合边界</h3><p>中心 p 为 h=0（Duty=50%）时的值；若此时已超标，则不存在允许的 h，不能把 h=0 当成达标边界。</p><div class="scroll"><table><thead><tr><th>SJ (ps)</th><th>中心 p (h=0)</th><th>单眼最大 h / 低侧 Duty</th><th>总 BER 最大 h / 低侧 Duty</th></tr></thead><tbody id="critJoint"></tbody></table></div><p id="critCheck">计算中…</p></section></main>
 <script>
 
 const target=1e-12, invsqrt=1/Math.sqrt(2*Math.PI), ZLIM=14;
@@ -148,12 +151,31 @@ function render(){
  ['#176fa8','#8b4ab0'].forEach((c,k)=>{svg+=`<path d="${paths[k]}" fill="none" stroke="${c}" stroke-width="2.5" ${k?'stroke-dasharray="5 3"':''}/>`;let w=k?v.b:v.a,y=450+k*22;if(w>0){for(let u of [-w/2,w/2]){line(X(u),Y(target),X(u),y,c,'stroke-dasharray="3 4" opacity=".6"');svg+=`<circle cx="${X(u)}" cy="${Y(target)}" r="4" fill="${c}"/>`;}line(X(-w/2),y,X(w/2),y,c,'stroke-width="5"');}text(75,y+4,k?'总 BER':'单眼',c,'end');text(885,y+4,w.toFixed(6)+' UI',c,'end');});
  $('plot').innerHTML=svg;
 }
+
+// CRIT-SJ-DCD-20261214: no changes to existing probability kernel or controls.
+function criticalScan(){
+ const qs=[target,target/.75];
+ const center=(rate,sj,h)=>prob(0,.125,.25,sj,(.5-h)*100,1000/rate,'high');
+ function root(fn,q,hi){if(fn(0)>q)return null;if(fn(hi)<q)throw Error('临界值未被括住');let lo=0;for(let i=0;i<40;i++){let m=(lo+hi)/2;if(fn(m)>q)hi=m;else lo=m;}return (lo+hi)/2;}
+ const sj=[56,25].map(rate=>({rate,values:qs.map(q=>root(v=>center(rate,v,0),q,4))}));
+ const dcd=[56,25].map(rate=>({rate,values:qs.map(q=>root(h=>center(rate,0,h),q,.5))}));
+ const joint=[0,.25,.5,.75,1].map(sj=>({sj,p:center(56,sj,0),values:qs.map(q=>root(h=>center(56,sj,h),q,.5))}));
+ return {sj,dcd,joint};
+}
+function renderCritical(){const v=criticalScan(),row=(a)=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>',hfmt=h=>h===null?'无达标区间':h.toFixed(9)+' UI / '+((.5-h)*100).toFixed(6)+'%';
+ document.getElementById('critSJ').innerHTML=v.sj.map(r=>row([r.rate,...r.values.map(x=>x.toFixed(6)+' ps / '+(x*r.rate/1000).toFixed(9)+' UI')])).join('');
+ document.getElementById('critDCD').innerHTML=v.dcd.map(r=>row([r.rate,...r.values.map(hfmt)])).join('');
+ document.getElementById('critJoint').innerHTML=v.joint.map(r=>row([r.sj.toFixed(2),r.p.toExponential(6),...r.values.map(hfmt)])).join('');
+ document.getElementById('critCheck').textContent='已由原积分核实时计算全部边界。';
+}
+
 if(typeof document!=='undefined'){
  let pending=false;function schedule(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;render();});}}
  for(let id of ['s','r','j','d','rate'])document.getElementById(id).addEventListener('input',schedule);
  document.getElementById('reset').onclick=()=>{document.getElementById('s').value=.125;document.getElementById('r').value=.5;document.getElementById('j').value=.25;document.getElementById('d').value=48;document.getElementById('rate').value=25;schedule();};
  const tests=runSelfTests();document.getElementById('test').textContent='内置数值自检：\n'+tests.map(t=>`${t.ok?'通过':'失败'} · ${t.label}`).join('\n');
  render();
+ renderCritical();
 }
 
 </script></html>
