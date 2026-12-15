@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAM4 电压噪声 + RJ/SJ/DCD 联合 BER</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PAM4 电压噪声 + RJ/SJ/DCD/ISI 联合 BER</title>
 <!-- 56 Gbaud, sigmaV=.125: RJ=0 widths 2.155170032810 / 2.244960088245 ps; RJ=.25 widths 1.766060150314 / 1.858075317667 ps, center 5.654990660324e-15 / 4.241242995243e-15; RJ=.5 widths .644778078441 / .746205773968 ps, center 2.858795908693e-13 / 2.144096931520e-13. -->
 <!-- SJ/DCD extension, deterministic synthetic teaching model:
  * p(u)=E_{Z,theta,s=±1}[Q((1-2|u+(RJ/T)Z+(SJ/T)sin(theta)+s*h|)/sigmaV)]
@@ -23,32 +23,33 @@
  * No clipping or UI wrap. Three-eye symmetry and adjacent Gray-error approximation retained.
  -->
 <style>*{box-sizing:border-box}body{margin:0;background:#edf2f7;color:#172b42;font:15px system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:24px}section{background:white;border:1px solid #d4dfe9;border-radius:12px;padding:20px;margin:16px 0}h1{font-size:28px;margin:0}h2{font-size:19px;margin:0 0 12px}.controls,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}label{display:block}input[type=range]{width:100%;accent-color:#176fa8}button,select{font:inherit;padding:8px;border:1px solid #b5c5d5;border-radius:6px;background:white}.metric{background:#f2f6fa;padding:15px;border-radius:8px}.big{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}.blue{color:#176fa8}.purple{color:#8b4ab0}svg{width:100%;height:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:9px;border-bottom:1px solid #dce4ec}td:first-child,th:first-child{text-align:left}.note{color:#53677b;line-height:1.7}.scroll{overflow:auto}#test{white-space:pre-wrap;font-family:monospace}</style>
-<main><h1>PAM4 电压噪声 + RJ / SJ / DCD 联合 BER</h1><p class="note">三眼对称 · Gray 相邻误判近似 · 三角形有效电压裕量仅为教学假设，非实测眼形；RJ、SJ、DCD 按锁定模型共同作用于采样相位</p>
+<main><h1>PAM4 电压噪声 + RJ / SJ / DCD / ISI 联合 BER</h1><p class="note">三眼对称 · Gray 相邻误判近似 · 三角形有效电压裕量仅为教学假设，非实测眼形；RJ、SJ、DCD 按锁定模型共同作用于采样相位</p>
 <section class="controls">
 <label>电压噪声 σV <b id="sv"></b><input id="s" type="range" min=".08" max=".2" step=".001" value=".125"></label>
 <label>RJ RMS <b id="rv"></b><input id="r" type="range" min="0" max="1.5" step=".005" value=".5"></label>
 <label>SJ 幅度（0-peak）<b id="jv"></b><input id="j" type="range" min="0" max="1" step=".01" value=".25"></label>
 <label>占空比 <b id="dv"></b><input id="d" type="range" min="40" max="60" step=".5" value="48"></label>
+<label>ISI 抽头 α <b id="av"></b><input id="alpha" type="range" min="0" max=".05" step=".0025" value=".01"></label>
 <label>符号速率 <select id="rate"><option>56</option><option selected>25</option></select> Gbaud <span id="ui"></span></label>
 <button id="reset">恢复默认</button></section>
 <section><div class="cards"><div class="metric blue">单眼条件误判概率<div class="big" id="we"></div><div id="pe"></div></div><div class="metric purple">总 BER（近似）<div class="big" id="wb"></div><div id="pb"></div></div></div><p id="status"></p><svg id="plot" viewBox="0 0 920 490" role="img" aria-label="联合 BER 对数浴缸曲线"></svg><p class="note">蓝色：单眼 p；紫色：总 BER；虚线：10⁻¹²；底部两条横线分别标记达标区间。纵轴固定 10⁻³⁶ 至 1。</p></section>
-<section><h2>本轮 SJ / DCD 五档验收参考（σV=0.125）</h2><div class="scroll"><table><thead><tr><th>档位</th><th>速率</th><th>RJ (ps)</th><th>SJ (ps)</th><th>Duty</th><th>中心 p</th><th>单眼宽 (ps)</th><th>总 BER 宽 (ps)</th></tr></thead><tbody>
+<section><h2>上一轮 SJ / DCD 五档验收参考（σV=0.125，α=0）</h2><div class="scroll"><table><thead><tr><th>档位</th><th>速率</th><th>RJ (ps)</th><th>SJ (ps)</th><th>Duty</th><th>中心 p</th><th>单眼宽 (ps)</th><th>总 BER 宽 (ps)</th></tr></thead><tbody>
 <tr><td>1</td><td>56G</td><td>0.25</td><td>0.25</td><td>50%</td><td>1.084454837e-14</td><td>1.596242</td><td>1.689020</td></tr>
 <tr><td>2</td><td>56G</td><td>0.25</td><td>0</td><td>47%</td><td>1.082985193e-13</td><td>0.916151</td><td>1.009764</td></tr>
 <tr><td>3</td><td>56G</td><td>0.25</td><td>0.25</td><td>47%</td><td>1.906978059e-13</td><td>0.746263</td><td>0.841513</td></tr>
 <tr><td>4 默认</td><td>25G</td><td>0.50</td><td>0.25</td><td>48%</td><td>2.890496977e-14</td><td>2.937331</td><td>3.145502</td></tr>
 <tr><td>5 回归</td><td>56G</td><td>0.25</td><td>0</td><td>50%</td><td>5.654990660e-15</td><td>1.766060</td><td>1.858075</td></tr>
 </tbody></table></div><p class="note">单眼眼宽在 p=1e−12 处量；总 BER 眼宽在 0.75p=1e−12 处量。上表中心 p 为单眼概率。</p></section>
-<section><h2>25 Gbaud RJ-only 六档回归参考值（σV=0.125，SJ=0，Duty=50%）</h2><div class="scroll"><table><thead><tr><th>RJ (ps)</th><th>中心 p</th><th>单眼 (ps)</th><th>单眼 (UI)</th><th>总 BER (ps)</th><th>总 BER (UI)</th></tr></thead><tbody><tr><td>0.00</td><td>6.220960574e-16</td><td>4.827581</td><td>0.120690</td><td>5.028711</td><td>0.125718</td></tr><tr><td>0.25</td><td>1.356708076e-15</td><td>4.652156</td><td>0.116304</td><td>4.854289</td><td>0.121357</td></tr><tr><td>0.50</td><td>4.100561220e-15</td><td>4.131030</td><td>0.103276</td><td>4.336143</td><td>0.108404</td></tr><tr><td>0.75</td><td>1.804119328e-14</td><td>3.278895</td><td>0.081972</td><td>3.488892</td><td>0.087222</td></tr><tr><td>1.00</td><td>1.102677016e-13</td><td>2.116237</td><td>0.052906</td><td>2.333734</td><td>0.058343</td></tr><tr><td>1.25</td><td>8.340717280e-13</td><td>0.481003</td><td>0.012025</td><td>0.812052</td><td>0.020301</td></tr></tbody></table></div><p>临界 RJ：单眼 1.271698114 ps / 0.031792453 UI；总 BER 1.305967058 ps / 0.032649176 UI。</p><p class="note">临界归一化 RJ 只由 σV 和目标概率决定；临界 ps = 临界 UI × T。同一绝对 RJ 在不同速率下必须重新积分。</p></section><section><h2>56 Gbaud RJ-only 回归参考值（SJ=0，Duty=50%）</h2><div class="scroll"><table><thead><tr><th>RJ (ps)</th><th>单眼宽 (ps)</th><th>总宽 (ps)</th><th>中心 p</th><th>中心 BER</th></tr></thead><tbody><tr><td>0</td><td>2.155170</td><td>2.244960</td><td>6.22096057e-16</td><td>4.66572043e-16</td></tr><tr><td>0.25</td><td>1.766060</td><td>1.858075</td><td>5.65499066e-15</td><td>4.24124300e-15</td></tr><tr><td>0.50</td><td>0.644778</td><td>0.746206</td><td>2.85879591e-13</td><td>2.14409693e-13</td></tr></tbody></table></div><p>56 Gbaud / σV=0.125：临界 RJ 单眼 0.567722372 ps，总 BER 0.583021008 ps。</p><div id="test"></div></section>
+<section><h2>25 Gbaud RJ-only 六档回归参考值（α=0，σV=0.125，SJ=0，Duty=50%）</h2><div class="scroll"><table><thead><tr><th>RJ (ps)</th><th>中心 p</th><th>单眼 (ps)</th><th>单眼 (UI)</th><th>总 BER (ps)</th><th>总 BER (UI)</th></tr></thead><tbody><tr><td>0.00</td><td>6.220960574e-16</td><td>4.827581</td><td>0.120690</td><td>5.028711</td><td>0.125718</td></tr><tr><td>0.25</td><td>1.356708076e-15</td><td>4.652156</td><td>0.116304</td><td>4.854289</td><td>0.121357</td></tr><tr><td>0.50</td><td>4.100561220e-15</td><td>4.131030</td><td>0.103276</td><td>4.336143</td><td>0.108404</td></tr><tr><td>0.75</td><td>1.804119328e-14</td><td>3.278895</td><td>0.081972</td><td>3.488892</td><td>0.087222</td></tr><tr><td>1.00</td><td>1.102677016e-13</td><td>2.116237</td><td>0.052906</td><td>2.333734</td><td>0.058343</td></tr><tr><td>1.25</td><td>8.340717280e-13</td><td>0.481003</td><td>0.012025</td><td>0.812052</td><td>0.020301</td></tr></tbody></table></div><p>临界 RJ：单眼 1.271698114 ps / 0.031792453 UI；总 BER 1.305967058 ps / 0.032649176 UI。</p><p class="note">临界归一化 RJ 只由 σV 和目标概率决定；临界 ps = 临界 UI × T。同一绝对 RJ 在不同速率下必须重新积分。</p></section><section><h2>56 Gbaud RJ-only 回归参考值（α=0，SJ=0，Duty=50%）</h2><div class="scroll"><table><thead><tr><th>RJ (ps)</th><th>单眼宽 (ps)</th><th>总宽 (ps)</th><th>中心 p</th><th>中心 BER</th></tr></thead><tbody><tr><td>0</td><td>2.155170</td><td>2.244960</td><td>6.22096057e-16</td><td>4.66572043e-16</td></tr><tr><td>0.25</td><td>1.766060</td><td>1.858075</td><td>5.65499066e-15</td><td>4.24124300e-15</td></tr><tr><td>0.50</td><td>0.644778</td><td>0.746206</td><td>2.85879591e-13</td><td>2.14409693e-13</td></tr></tbody></table></div><p>56 Gbaud / σV=0.125：临界 RJ 单眼 0.567722372 ps，总 BER 0.583021008 ps。</p><div id="test"></div></section>
 <section><h2>计算口径与模型边界</h2>
 <p>电平 −3/−1/+1/+3；Gray 00/01/11/10；门限 −2/0/+2。T=1000/速率 ps，u=x/T，三角形有效裕量 m(u)=1−2|u|。</p>
-<div class="eq">总时间偏移 = u + (RJ/T)·Z + (SJ/T)·sinθ ± h<br> Z~N(0,1)，θ~Uniform[0,2π)，两种 ±h 等概率；h=|0.5−Duty|（UI）<br>p(u)=E[Q((1−2|u+(RJ/T)Z+(SJ/T)sinθ±h|)/σV)]<br>BER_total(u)≈0.75·p(u)</div>
+<div class="eq">总时间偏移 = u + (RJ/T)·Z + (SJ/T)·sinθ ± h<br> Z~N(0,1)，θ~Uniform[0,2π)，两种 ±h 等概率；h=|0.5−Duty|（UI）<br>p(u)=E[Q((1−2|u+(RJ/T)Z+(SJ/T)sinθ±h|−v)/σV)]<br>BER_total(u)≈0.75·p(u)</div>
 <p>RJ、SJ、DCD 三种时序分量与加性高斯电压噪声相互独立。SJ 幅度为 0-peak；DCD 以占空比偏差形成两个等概率时间偏移点。单眼眼宽按 p=1e−12 计算；总 BER 眼宽按 p=(4/3)×10−12 计算。</p>
 <p>积分方法：对 RJ 标准正态变量在绝对值折点处分段 Gauss-Legendre 积分；对 SJ 相位采用均匀周期梯形求积；DCD 两点分别计算后等权平均。积分区间 Z∈[−14,+14]，高斯尾部截断质量小于 1.56×10−44。实时曲线采用 16 个 Gauss-Legendre 节点和 128 个相位样本；读数及内置回归采用 32 个节点和 256 个相位样本；离线独立参考使用 40 个节点和 256 个相位样本。超出 UI 不截断、不折返。</p>
-<p>模型边界：三角形裕量是教学假设，不是实测眼形；总 BER=0.75p 是三眼对称、Gray 相邻误判占主导时的近似；本轮不加入 ISI、幅度相关噪声或 SJ 频谱/带宽效应。</p></section><section id="criticalScan"><h2>临界 SJ / DCD 扫描 · CRIT-SJ-DCD-20261214</h2><p>固定 σV=0.125、RJ=0.25 ps；与滑条独立。单眼目标 p=10⁻¹²，总 BER 目标 p=10⁻¹²/0.75。使用原 prob 积分核 high 档（40 节点 / 256 相位），二分求中心概率等于目标的边界。临界处眼宽为零；SJ 临界值可能超过现有 0–1 ps 滑条，不截断。DCD 高侧 Duty 为 100% 减低侧 Duty。</p>
+<p>模型边界：三角形裕量是教学假设，不是实测眼形；总 BER=0.75p 是三眼对称、Gray 相邻误判占主导时的近似；ISI 仅含单个后游抽头，无前导抽头、无均衡、无幅度相关噪声或 SJ 频谱/带宽效应。</p></section><section id="criticalScan"><h2>临界 SJ / DCD 扫描 · CRIT-SJ-DCD-20261214</h2><p>固定 σV=0.125、RJ=0.25 ps、α=0（不含 ISI）；与滑条独立。单眼目标 p=10⁻¹²，总 BER 目标 p=10⁻¹²/0.75。使用原 prob 积分核 high 档（40 节点 / 256 相位），二分求中心概率等于目标的边界。临界处眼宽为零；SJ 临界值可能超过现有 0–1 ps 滑条，不截断。DCD 高侧 Duty 为 100% 减低侧 Duty。</p>
 <h3>临界 SJ（Duty=50%）</h3><div class="scroll"><table><thead><tr><th>Gbaud</th><th>单眼 ps / UI</th><th>总 BER ps / UI</th></tr></thead><tbody id="critSJ"></tbody></table></div>
 <h3>临界 DCD（SJ=0）</h3><div class="scroll"><table><thead><tr><th>Gbaud</th><th>单眼 h / 低侧 Duty</th><th>总 BER h / 低侧 Duty</th></tr></thead><tbody id="critDCD"></tbody></table></div>
-<h3>56 Gbaud 联合边界</h3><p>中心 p 为 h=0（Duty=50%）时的值；若此时已超标，则不存在允许的 h，不能把 h=0 当成达标边界。</p><div class="scroll"><table><thead><tr><th>SJ (ps)</th><th>中心 p (h=0)</th><th>单眼最大 h / 低侧 Duty</th><th>总 BER 最大 h / 低侧 Duty</th></tr></thead><tbody id="critJoint"></tbody></table></div><p id="critCheck">计算中…</p></section></main>
+<h3>56 Gbaud 联合边界</h3><p>中心 p 为 h=0（Duty=50%）时的值；若此时已超标，则不存在允许的 h，不能把 h=0 当成达标边界。</p><div class="scroll"><table><thead><tr><th>SJ (ps)</th><th>中心 p (h=0)</th><th>单眼最大 h / 低侧 Duty</th><th>总 BER 最大 h / 低侧 Duty</th></tr></thead><tbody id="critJoint"></tbody></table></div><p id="critCheck">计算中…</p></section><section><h2>ISI-20261215 · 单抽头统计 ISI</h2><p>前一符号 L∈{−3,−1,+1,+3} 等概率且独立于时序偏移，v=αL；正 v 朝门限方向，故从裕量中减去 v。四点 −3α、−α、+α、+3α 各占 1/4；max|v|=3α，RMS(v)=α√5。计算为四个 Q 值等权平均，原积分方法不变。</p><p>这是统计 ISI，不是峰值失真最坏情况，也不是实测信道脉冲响应。仅单抽头，无前导抽头、无均衡、无幅度相关噪声。旧验收表及临界扫描均为 α=0。</p><div class="scroll"><table><thead><tr><th>档位</th><th>Gbaud</th><th>RJ ps</th><th>SJ ps</th><th>Duty %</th><th>α</th><th>中心 p</th><th>单眼 ps</th><th>总 BER ps</th></tr></thead><tbody id="isiRows"></tbody></table></div></section></main>
 <script>
 
 const target=1e-12, invsqrt=1/Math.sqrt(2*Math.PI), ZLIM=14;
@@ -70,23 +71,27 @@ function gaussLegendre(n){
 const GL16=gaussLegendre(16),GL32=gaussLegendre(32),GL40=gaussLegendre(40);
 const TH128=Array.from({length:128},(_,i)=>Math.sin(2*Math.PI*i/128));
 const TH256=Array.from({length:256},(_,i)=>Math.sin(2*Math.PI*i/256));
-function integrateSegment(mu,a,lo,hi,s,gl){
+function integrateSegment(mu,a,lo,hi,s,gl,alpha=0){
  if(hi<=lo)return 0;
  const mid=(lo+hi)/2,half=(hi-lo)/2;
  let sum=0;
  for(let k=0;k<gl.x.length;k++){
   const z=mid+half*gl.x[k], y=mu+a*z;
-  sum+=gl.w[k]*Math.exp(-z*z/2)*invsqrt*Q((1-2*Math.abs(y))/s);
+  sum+=gl.w[k]*Math.exp(-z*z/2)*invsqrt*isiQ(1-2*Math.abs(y),s,alpha);
  }
  return half*sum;
 }
-function prob(u,s,r,sj,duty,T,quality='live'){
+function isiQ(m,s,alpha){
+ if(alpha===0)return Q(m/s);
+ return (Q((m+3*alpha)/s)+Q((m+alpha)/s)+Q((m-alpha)/s)+Q((m-3*alpha)/s))/4;
+}
+function prob(u,s,r,sj,duty,T,quality='live',alpha=0){
  const a=r/T, sjUI=sj/T, h=Math.abs(.5-duty/100);
  const gl=quality==='high'?GL40:(quality==='mid'?GL32:GL16), sins=(quality==='high'||quality==='mid')?TH256:TH128;
  let total=0;
  if(a===0){
   for(let si=-1;si<=1;si+=2){
-   let sum=0;for(let k=0;k<sins.length;k++){const y=u+sjUI*sins[k]+si*h;sum+=Q((1-2*Math.abs(y))/s);}
+   let sum=0;for(let k=0;k<sins.length;k++){const y=u+sjUI*sins[k]+si*h;sum+=isiQ(1-2*Math.abs(y),s,alpha);}
    total+=.5*sum/sins.length;
   }
   return total;
@@ -95,18 +100,18 @@ function prob(u,s,r,sj,duty,T,quality='live'){
   let sumTheta=0;
   for(let k=0;k<sins.length;k++){
    const mu=u+sjUI*sins[k]+si*h,zc=-mu/a,b=Math.max(-ZLIM,Math.min(ZLIM,zc));
-   sumTheta+=integrateSegment(mu,a,-ZLIM,b,s,gl)+integrateSegment(mu,a,b,ZLIM,s,gl);
+   sumTheta+=integrateSegment(mu,a,-ZLIM,b,s,gl,alpha)+integrateSegment(mu,a,b,ZLIM,s,gl,alpha);
   }
   total+=.5*sumTheta/sins.length;
  }
  return total;
 }
-function calc(s,r,sj,duty,T,quality='live'){
- const p=prob(0,s,r,sj,duty,T,quality);
+function calc(s,r,sj,duty,T,quality='live',alpha=0){
+ const p=prob(0,s,r,sj,duty,T,quality,alpha);
  function width(q){
   if(p>=q)return 0;
   let lo=0,hi=.5;
-  for(let i=0;i<36;i++){const mid=(lo+hi)/2;if(prob(mid,s,r,sj,duty,T,quality)>q)hi=mid;else lo=mid;}
+  for(let i=0;i<36;i++){const mid=(lo+hi)/2;if(prob(mid,s,r,sj,duty,T,quality,alpha)>q)hi=mid;else lo=mid;}
   return lo+hi;
  }
  return {p,a:width(target),b:width(target/.75)};
@@ -131,11 +136,14 @@ function runSelfTests(){
   Math.abs(reg25.a*40-4.827580873494)<1e-6 &&
   Math.abs(reg25.b*40-5.028710597669)<1e-6 &&
   Math.abs(reg25.p/6.220960574272e-16-1)<1e-7});
+ const regISI=calc(.125,.25,.25,50,T56,'mid',0);
+ rows.push({label:'α=0：复现上一版 SJ/DCD 档1',ok:Math.abs(regISI.a*T56-1.596242)<1e-6 && Math.abs(regISI.b*T56-1.689020)<1e-6 && Math.abs(regISI.p/1.084454837393e-14-1)<1e-7});
  return rows;
 }
 function render(){
  const $=id=>document.getElementById(id),s=+$('s').value,r=+$('r').value,sj=+$('j').value,duty=+$('d').value,T=1000/+$('rate').value;
- const v=calc(s,r,sj,duty,T,'mid');
+ const alpha=+$('alpha').value,v=calc(s,r,sj,duty,T,'mid',alpha);
+ $('av').textContent=alpha.toFixed(4)+' · RMS '+(alpha*Math.sqrt(5)).toFixed(5);
  $('sv').textContent=s.toFixed(3);$('rv').textContent=r.toFixed(3)+' ps';$('jv').textContent=sj.toFixed(2)+' ps';$('dv').textContent=duty.toFixed(1)+'%';$('ui').textContent=' · UI='+T.toFixed(6)+' ps';
  $('we').textContent=(v.a*T).toFixed(6)+' ps / '+v.a.toFixed(6)+' UI';$('wb').textContent=(v.b*T).toFixed(6)+' ps / '+v.b.toFixed(6)+' UI';
  $('pe').textContent='中心 p = '+v.p.toExponential(8);$('pb').textContent='中心 BER = '+(.75*v.p).toExponential(8);
@@ -147,7 +155,7 @@ function render(){
  for(let i=0;i<=10;i++){let u=(i-5)/10,x=X(u);line(x,25,x,385);text(x,403,u.toFixed(1));text(x,420,(u*T).toFixed(2));}
  text(480,438,'采样相位 (UI / ps)');
  line(80,Y(target),880,Y(target),'#b46b26','stroke-dasharray="6 4" stroke-width="2"');text(875,Y(target)-7,'目标 10⁻¹²','#b46b26','end');
- let paths=['',''];for(let i=0;i<=48;i++){let u=i/48-.5,p=prob(u,s,r,sj,duty,T,'live');for(let k=0;k<2;k++)paths[k]+=(i?'L':'M')+X(u).toFixed(3)+' '+Y(p*(k?.75:1)).toFixed(3)+' ';}
+ let paths=['',''];for(let i=0;i<=48;i++){let u=i/48-.5,p=prob(u,s,r,sj,duty,T,'live',alpha);for(let k=0;k<2;k++)paths[k]+=(i?'L':'M')+X(u).toFixed(3)+' '+Y(p*(k?.75:1)).toFixed(3)+' ';}
  ['#176fa8','#8b4ab0'].forEach((c,k)=>{svg+=`<path d="${paths[k]}" fill="none" stroke="${c}" stroke-width="2.5" ${k?'stroke-dasharray="5 3"':''}/>`;let w=k?v.b:v.a,y=450+k*22;if(w>0){for(let u of [-w/2,w/2]){line(X(u),Y(target),X(u),y,c,'stroke-dasharray="3 4" opacity=".6"');svg+=`<circle cx="${X(u)}" cy="${Y(target)}" r="4" fill="${c}"/>`;}line(X(-w/2),y,X(w/2),y,c,'stroke-width="5"');}text(75,y+4,k?'总 BER':'单眼',c,'end');text(885,y+4,w.toFixed(6)+' UI',c,'end');});
  $('plot').innerHTML=svg;
 }
@@ -169,13 +177,16 @@ function renderCritical(){const v=criticalScan(),row=(a)=>'<tr>'+a.map(x=>'<td>'
  document.getElementById('critCheck').textContent='已由原积分核实时计算全部边界。';
 }
 
+const isiCases=[[56,.25,.25,50,0],[56,.25,0,50,.01],[56,.25,.25,47,.01],[25,.5,.25,48,.01],[56,0,0,50,.02],[56,.25,0,50,.02]];
+function isiReport(){return isiCases.map(([rate,r,sj,d,alpha],i)=>{const T=1000/rate,v=calc(.125,r,sj,d,T,'high',alpha);return [i+1,rate,r,sj,d,alpha,v.p.toExponential(12),(v.a*T).toFixed(6),(v.b*T).toFixed(6)];});}
 if(typeof document!=='undefined'){
  let pending=false;function schedule(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;render();});}}
- for(let id of ['s','r','j','d','rate'])document.getElementById(id).addEventListener('input',schedule);
- document.getElementById('reset').onclick=()=>{document.getElementById('s').value=.125;document.getElementById('r').value=.5;document.getElementById('j').value=.25;document.getElementById('d').value=48;document.getElementById('rate').value=25;schedule();};
+ for(let id of ['s','r','j','d','rate','alpha'])document.getElementById(id).addEventListener('input',schedule);
+ document.getElementById('reset').onclick=()=>{document.getElementById('s').value=.125;document.getElementById('r').value=.5;document.getElementById('j').value=.25;document.getElementById('d').value=48;document.getElementById('rate').value=25;document.getElementById('alpha').value=.01;schedule();};
  const tests=runSelfTests();document.getElementById('test').textContent='内置数值自检：\n'+tests.map(t=>`${t.ok?'通过':'失败'} · ${t.label}`).join('\n');
  render();
  renderCritical();
+ document.getElementById('isiRows').innerHTML=isiReport().map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
 }
 
 </script></html>
