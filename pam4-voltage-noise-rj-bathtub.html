@@ -49,7 +49,10 @@
 <p>模型边界：三角形裕量是教学假设，不是实测眼形；总 BER=0.75p 是三眼对称、Gray 相邻误判占主导时的近似；ISI 仅含单个后游抽头，无前导抽头、无均衡、无幅度相关噪声或 SJ 频谱/带宽效应。</p></section><section id="criticalScan"><h2>临界 SJ / DCD 扫描 · CRIT-SJ-DCD-20261214</h2><p>固定 σV=0.125、RJ=0.25 ps、α=0（不含 ISI）；与滑条独立。单眼目标 p=10⁻¹²，总 BER 目标 p=10⁻¹²/0.75。使用原 prob 积分核 high 档（40 节点 / 256 相位），二分求中心概率等于目标的边界。临界处眼宽为零；SJ 临界值可能超过现有 0–1 ps 滑条，不截断。DCD 高侧 Duty 为 100% 减低侧 Duty。</p>
 <h3>临界 SJ（Duty=50%）</h3><div class="scroll"><table><thead><tr><th>Gbaud</th><th>单眼 ps / UI</th><th>总 BER ps / UI</th></tr></thead><tbody id="critSJ"></tbody></table></div>
 <h3>临界 DCD（SJ=0）</h3><div class="scroll"><table><thead><tr><th>Gbaud</th><th>单眼 h / 低侧 Duty</th><th>总 BER h / 低侧 Duty</th></tr></thead><tbody id="critDCD"></tbody></table></div>
-<h3>56 Gbaud 联合边界</h3><p>中心 p 为 h=0（Duty=50%）时的值；若此时已超标，则不存在允许的 h，不能把 h=0 当成达标边界。</p><div class="scroll"><table><thead><tr><th>SJ (ps)</th><th>中心 p (h=0)</th><th>单眼最大 h / 低侧 Duty</th><th>总 BER 最大 h / 低侧 Duty</th></tr></thead><tbody id="critJoint"></tbody></table></div><p id="critCheck">计算中…</p></section><section><h2>ISI-20261215 · 单抽头统计 ISI</h2><p>前一符号 L∈{−3,−1,+1,+3} 等概率且独立于时序偏移，v=αL；正 v 朝门限方向，故从裕量中减去 v。四点 −3α、−α、+α、+3α 各占 1/4；max|v|=3α，RMS(v)=α√5。计算为四个 Q 值等权平均，原积分方法不变。</p><p>这是统计 ISI，不是峰值失真最坏情况，也不是实测信道脉冲响应。仅单抽头，无前导抽头、无均衡、无幅度相关噪声。旧验收表及临界扫描均为 α=0。</p><div class="scroll"><table><thead><tr><th>档位</th><th>Gbaud</th><th>RJ ps</th><th>SJ ps</th><th>Duty %</th><th>α</th><th>中心 p</th><th>单眼 ps</th><th>总 BER ps</th></tr></thead><tbody id="isiRows"></tbody></table></div></section></main>
+<h3>56 Gbaud 联合边界</h3><p>中心 p 为 h=0（Duty=50%）时的值；若此时已超标，则不存在允许的 h，不能把 h=0 当成达标边界。</p><div class="scroll"><table><thead><tr><th>SJ (ps)</th><th>中心 p (h=0)</th><th>单眼最大 h / 低侧 Duty</th><th>总 BER 最大 h / 低侧 Duty</th></tr></thead><tbody id="critJoint"></tbody></table></div><p id="critCheck">计算中…</p></section><section id="criticalISI"><h2>临界 SJ / DCD 扫描 · CRIT-ISI-20261216</h2><p>固定 σV=0.125、RJ=0.25 ps、α=0.01，与滑条独立。四点统计 ISI 等权平均；使用原 prob high 档（40 节点 / 256 相位）及 40 次二分。单眼目标 p=10⁻¹²，总 BER 目标 p=10⁻¹²/0.75。SJ 为 0-peak，临界值可超过滑条上限，不截断。临界处眼宽为零。</p>
+<h3>临界 SJ（Duty=50%）</h3><div class="scroll"><table><thead><tr><th>Gbaud</th><th>单眼 ps / UI</th><th>总 BER ps / UI</th></tr></thead><tbody id="isiCritSJ"></tbody></table></div>
+<h3>临界 DCD（SJ=0）</h3><div class="scroll"><table><thead><tr><th>Gbaud</th><th>单眼 h / 低侧 Duty</th><th>总 BER h / 低侧 Duty</th></tr></thead><tbody id="isiCritDCD"></tbody></table></div>
+<h3>56 Gbaud 联合边界</h3><p>中心 p 为 h=0 时的单眼概率；若已超标，显示「无允许 h」。高侧 Duty = 100% − 低侧 Duty。</p><div class="scroll"><table><thead><tr><th>SJ (ps)</th><th>中心 p (h=0)</th><th>单眼最大 h / 低侧 Duty</th><th>总 BER 最大 h / 低侧 Duty</th></tr></thead><tbody id="isiCritJoint"></tbody></table></div><p id="isiCritNote">计算中…</p></section><section><h2>ISI-20261215 · 单抽头统计 ISI</h2><p>前一符号 L∈{−3,−1,+1,+3} 等概率且独立于时序偏移，v=αL；正 v 朝门限方向，故从裕量中减去 v。四点 −3α、−α、+α、+3α 各占 1/4；max|v|=3α，RMS(v)=α√5。计算为四个 Q 值等权平均，原积分方法不变。</p><p>这是统计 ISI，不是峰值失真最坏情况，也不是实测信道脉冲响应。仅单抽头，无前导抽头、无均衡、无幅度相关噪声。旧验收表及原临界扫描为 α=0；新增 CRIT-ISI 扫描固定 α=0.01。</p><div class="scroll"><table><thead><tr><th>档位</th><th>Gbaud</th><th>RJ ps</th><th>SJ ps</th><th>Duty %</th><th>α</th><th>中心 p</th><th>单眼 ps</th><th>总 BER ps</th></tr></thead><tbody id="isiRows"></tbody></table></div></section></main>
 <script>
 
 const target=1e-12, invsqrt=1/Math.sqrt(2*Math.PI), ZLIM=14;
@@ -161,9 +164,9 @@ function render(){
 }
 
 // CRIT-SJ-DCD-20261214: no changes to existing probability kernel or controls.
-function criticalScan(){
+function criticalScan(alpha=0){
  const qs=[target,target/.75];
- const center=(rate,sj,h)=>prob(0,.125,.25,sj,(.5-h)*100,1000/rate,'high');
+ const center=(rate,sj,h)=>prob(0,.125,.25,sj,(.5-h)*100,1000/rate,'high',alpha);
  function root(fn,q,hi){if(fn(0)>q)return null;if(fn(hi)<q)throw Error('临界值未被括住');let lo=0;for(let i=0;i<40;i++){let m=(lo+hi)/2;if(fn(m)>q)hi=m;else lo=m;}return (lo+hi)/2;}
  const sj=[56,25].map(rate=>({rate,values:qs.map(q=>root(v=>center(rate,v,0),q,4))}));
  const dcd=[56,25].map(rate=>({rate,values:qs.map(q=>root(h=>center(rate,0,h),q,.5))}));
@@ -175,6 +178,15 @@ function renderCritical(){const v=criticalScan(),row=(a)=>'<tr>'+a.map(x=>'<td>'
  document.getElementById('critDCD').innerHTML=v.dcd.map(r=>row([r.rate,...r.values.map(hfmt)])).join('');
  document.getElementById('critJoint').innerHTML=v.joint.map(r=>row([r.sj.toFixed(2),r.p.toExponential(6),...r.values.map(hfmt)])).join('');
  document.getElementById('critCheck').textContent='已由原积分核实时计算全部边界。';
+ renderCriticalISI(v);
+}
+
+function renderCriticalISI(old){
+ const v=criticalScan(.01),row=a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>',hfmt=h=>h===null?'无允许 h':h.toFixed(9)+' UI / '+((.5-h)*100).toFixed(6)+'%';
+ document.getElementById('isiCritSJ').innerHTML=v.sj.map(r=>row([r.rate,...r.values.map(x=>x.toFixed(6)+' ps / '+(x*r.rate/1000).toFixed(9)+' UI')])).join('');
+ document.getElementById('isiCritDCD').innerHTML=v.dcd.map(r=>row([r.rate,...r.values.map(hfmt)])).join('');
+ document.getElementById('isiCritJoint').innerHTML=v.joint.map(r=>row([r.sj.toFixed(2),r.p.toExponential(6),...r.values.map(hfmt)])).join('');
+ document.getElementById('isiCritNote').textContent='56G 单眼临界 SJ：α=0 时 '+old.sj[0].values[0].toFixed(6)+' ps，α=0.01 时 '+v.sj[0].values[0].toFixed(6)+' ps，下降 '+(old.sj[0].values[0]-v.sj[0].values[0]).toFixed(6)+' ps。';
 }
 
 const isiCases=[[56,.25,.25,50,0],[56,.25,0,50,.01],[56,.25,.25,47,.01],[25,.5,.25,48,.01],[56,0,0,50,.02],[56,.25,0,50,.02]];
